@@ -48,6 +48,10 @@ class MusicAssistant extends utils.Adapter {
   // raw player_id -> name
   /** `common.states` of `players.<id>.source` as last written, as JSON - by sanitized id */
   writtenSources = /* @__PURE__ */ new Map();
+  /** The queue a player plays by the sanitized id of the player: raw queue id, `null` for a native source */
+  playedQueues = /* @__PURE__ */ new Map();
+  /** Last known position of a queue in the current item, by raw queue id */
+  queueElapsed = /* @__PURE__ */ new Map();
   /** The address of Music Assistant as it reports it, for the thumbnails of `getMedia` */
   maBaseUrl = "";
   constructor(options = {}) {
@@ -325,7 +329,12 @@ class MusicAssistant extends utils.Adapter {
       this.playerIds.delete(safeId);
       this.knownPlayerObjects.delete(safeId);
       this.writtenSources.delete(safeId);
+      this.playedQueues.delete(safeId);
     } else {
+      const queueId = this.queueIds.get(safeId);
+      if (queueId) {
+        this.queueElapsed.delete(queueId);
+      }
       this.queueIds.delete(safeId);
       this.knownQueueObjects.delete(safeId);
     }
@@ -354,20 +363,34 @@ class MusicAssistant extends utils.Adapter {
         await this.applyQueue(evt.data);
         break;
       case "queue_time_updated": {
-        const safeId = this.safeIds.get(evt.object_id);
         const data = evt.data;
         if (data && typeof data.elapsed_time === "number") {
-          if (this.queueIds.has(safeId)) {
-            await this.setStateChangedAsync(`queues.${safeId}.elapsedTime`, data.elapsed_time, true);
-          }
-          if (this.playerIds.has(safeId)) {
-            await this.setStateChangedAsync(`players.${safeId}.elapsedTime`, data.elapsed_time, true);
-          }
+          await this.setQueueElapsed(evt.object_id, data.elapsed_time);
         }
         break;
       }
       default:
         break;
+    }
+  }
+  /**
+   * Writes the position in the current item of a queue, and into every player that plays this queue. The
+   * position of such a player always comes from its queue: what the player reports itself can count from the
+   * start of its stream (over several items), which then jumped between the two values.
+   *
+   * @param queueId raw id of the queue
+   * @param elapsed position in seconds
+   */
+  async setQueueElapsed(queueId, elapsed) {
+    this.queueElapsed.set(queueId, elapsed);
+    const safeId = this.safeIds.get(queueId);
+    if (this.queueIds.has(safeId)) {
+      await this.setStateChangedAsync(`queues.${safeId}.elapsedTime`, elapsed, true);
+    }
+    for (const [playerSafeId, played] of this.playedQueues) {
+      if (played === queueId && this.playerIds.has(playerSafeId)) {
+        await this.setStateChangedAsync(`players.${playerSafeId}.elapsedTime`, elapsed, true);
+      }
     }
   }
   // ---------- Objects ----------
@@ -429,28 +452,33 @@ class MusicAssistant extends utils.Adapter {
     const base = `players.${safeId}`;
     await this.writeSourceStates(safeId, player);
     const media = player.current_media;
+    const queueId = (0, import_objects.playedQueueId)(player);
+    this.playedQueues.set(safeId, queueId);
+    const elapsed = queueId === null ? (_b = (_a = player.elapsed_time) != null ? _a : media == null ? void 0 : media.elapsed_time) != null ? _b : 0 : this.queueElapsed.get(queueId);
     const values = {
       playerId: player.player_id,
       name: player.name,
       available: !!player.available,
       powered: !!player.powered,
-      state: (_a = import_objects.MEDIA_STATE[player.playback_state]) != null ? _a : import_objects.MEDIA_STATE.unknown,
+      state: (_c = import_objects.MEDIA_STATE[player.playback_state]) != null ? _c : import_objects.MEDIA_STATE.unknown,
       playing: player.playback_state === "playing",
       playbackState: player.playback_state,
-      volume: (_b = player.volume_level) != null ? _b : 0,
+      volume: (_d = player.volume_level) != null ? _d : 0,
       muted: !!player.volume_muted,
-      activeSource: (_c = player.active_source) != null ? _c : "",
+      activeSource: (_e = player.active_source) != null ? _e : "",
       // no active source: the own queue
       source: player.active_source || player.player_id,
       // the own queue of a player has the id of the player
       queueId: player.player_id,
-      mediaTitle: (_d = media == null ? void 0 : media.title) != null ? _d : "",
-      mediaArtist: (_e = media == null ? void 0 : media.artist) != null ? _e : "",
-      mediaAlbum: (_f = media == null ? void 0 : media.album) != null ? _f : "",
-      mediaImage: (_g = media == null ? void 0 : media.image_url) != null ? _g : "",
-      elapsedTime: (_i = (_h = player.elapsed_time) != null ? _h : media == null ? void 0 : media.elapsed_time) != null ? _i : 0,
+      mediaTitle: (_f = media == null ? void 0 : media.title) != null ? _f : "",
+      mediaArtist: (_g = media == null ? void 0 : media.artist) != null ? _g : "",
+      mediaAlbum: (_h = media == null ? void 0 : media.album) != null ? _h : "",
+      mediaImage: (_i = media == null ? void 0 : media.image_url) != null ? _i : "",
       duration: (_j = media == null ? void 0 : media.duration) != null ? _j : 0
     };
+    if (elapsed !== void 0) {
+      values.elapsedTime = elapsed;
+    }
     for (const [key, val] of Object.entries(values)) {
       await this.setStateChangedAsync(`${base}.${key}`, val, true);
     }
@@ -504,12 +532,12 @@ class MusicAssistant extends utils.Adapter {
       state: queue.state,
       shuffleEnabled: !!queue.shuffle_enabled,
       repeatMode: (_a = import_objects.REPEAT_TO_NUMBER[queue.repeat_mode]) != null ? _a : import_objects.REPEAT_TO_NUMBER.off,
-      elapsedTime: (_b = queue.elapsed_time) != null ? _b : 0,
-      currentItemName: (_d = (_c = queue.current_item) == null ? void 0 : _c.name) != null ? _d : ""
+      currentItemName: (_c = (_b = queue.current_item) == null ? void 0 : _b.name) != null ? _c : ""
     };
     for (const [key, val] of Object.entries(values)) {
       await this.setStateChangedAsync(`${base}.${key}`, val, true);
     }
+    await this.setQueueElapsed(queue.queue_id, (_d = queue.elapsed_time) != null ? _d : 0);
     if (this.playerIds.has(safeId)) {
       await this.setStateChangedAsync(`players.${safeId}.shuffle`, !!queue.shuffle_enabled, true);
       await this.setStateChangedAsync(

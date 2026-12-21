@@ -29,6 +29,8 @@ __export(objects_exports, {
   defaultValue: () => defaultValue,
   parsePlayMedia: () => parsePlayMedia,
   pickSearchResult: () => pickSearchResult,
+  playedQueueId: () => playedQueueId,
+  playsNativeSource: () => playsNativeSource,
   sourceStates: () => sourceStates
 });
 module.exports = __toCommonJS(objects_exports);
@@ -155,6 +157,14 @@ function sourceStates(player, playerName) {
   }
   return states;
 }
+function playsNativeSource(player) {
+  var _a;
+  const active = player.active_source;
+  return !!active && !!((_a = player.source_list) == null ? void 0 : _a.some((source) => (source == null ? void 0 : source.id) === active));
+}
+function playedQueueId(player) {
+  return playsNativeSource(player) ? null : player.active_source || player.player_id;
+}
 const SEARCH_PREFIXES = {
   artist: "artists",
   album: "albums",
@@ -233,6 +243,8 @@ function pickSearchResult(results, query, mediaType) {
   defaultValue,
   parsePlayMedia,
   pickSearchResult,
+  playedQueueId,
+  playsNativeSource,
   sourceStates
 });
 //# sourceMappingURL=objects.js.map
