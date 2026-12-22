@@ -13,6 +13,7 @@ import {
     NUMBER_TO_REPEAT,
     parsePlayMedia,
     pickSearchResult,
+    playedQueueId,
     PLAYER_BUTTONS,
     PLAYER_STATES,
     QUEUE_BUTTONS,
@@ -77,6 +78,10 @@ class MusicAssistant extends utils.Adapter {
     private readonly playerNames = new Map<string, string>(); // raw player_id -> name
     /** `common.states` of `players.<id>.source` as last written, as JSON - by sanitized id */
     private readonly writtenSources = new Map<string, string>();
+    /** The queue a player plays by the sanitized id of the player: raw queue id, `null` for a native source */
+    private readonly playedQueues = new Map<string, string | null>();
+    /** Last known position of a queue in the current item, by raw queue id */
+    private readonly queueElapsed = new Map<string, number>();
     /** The address of Music Assistant as it reports it, for the thumbnails of `getMedia` */
     private maBaseUrl = '';
 
@@ -383,7 +388,12 @@ class MusicAssistant extends utils.Adapter {
             this.playerIds.delete(safeId);
             this.knownPlayerObjects.delete(safeId);
             this.writtenSources.delete(safeId);
+            this.playedQueues.delete(safeId);
         } else {
+            const queueId = this.queueIds.get(safeId);
+            if (queueId) {
+                this.queueElapsed.delete(queueId);
+            }
             this.queueIds.delete(safeId);
             this.knownQueueObjects.delete(safeId);
         }
@@ -414,21 +424,35 @@ class MusicAssistant extends utils.Adapter {
                 await this.applyQueue(evt.data as PlayerQueue);
                 break;
             case 'queue_time_updated': {
-                const safeId = this.safeIds.get(evt.object_id);
                 const data = evt.data as { elapsed_time?: number } | undefined;
                 if (data && typeof data.elapsed_time === 'number') {
-                    if (this.queueIds.has(safeId)) {
-                        await this.setStateChangedAsync(`queues.${safeId}.elapsedTime`, data.elapsed_time, true);
-                    }
-                    // the queue of a player has the id of the player
-                    if (this.playerIds.has(safeId)) {
-                        await this.setStateChangedAsync(`players.${safeId}.elapsedTime`, data.elapsed_time, true);
-                    }
+                    await this.setQueueElapsed(evt.object_id, data.elapsed_time);
                 }
                 break;
             }
             default:
                 break;
+        }
+    }
+
+    /**
+     * Writes the position in the current item of a queue, and into every player that plays this queue. The
+     * position of such a player always comes from its queue: what the player reports itself can count from the
+     * start of its stream (over several items), which then jumped between the two values.
+     *
+     * @param queueId raw id of the queue
+     * @param elapsed position in seconds
+     */
+    private async setQueueElapsed(queueId: string, elapsed: number): Promise<void> {
+        this.queueElapsed.set(queueId, elapsed);
+        const safeId = this.safeIds.get(queueId);
+        if (this.queueIds.has(safeId)) {
+            await this.setStateChangedAsync(`queues.${safeId}.elapsedTime`, elapsed, true);
+        }
+        for (const [playerSafeId, played] of this.playedQueues) {
+            if (played === queueId && this.playerIds.has(playerSafeId)) {
+                await this.setStateChangedAsync(`players.${playerSafeId}.elapsedTime`, elapsed, true);
+            }
         }
     }
 
@@ -507,6 +531,11 @@ class MusicAssistant extends utils.Adapter {
         // the names of the sources first, so that the new value of `source` has one
         await this.writeSourceStates(safeId, player);
         const media = player.current_media;
+        // a native source has no queue: the player knows the position; otherwise the queue does
+        const queueId = playedQueueId(player);
+        this.playedQueues.set(safeId, queueId);
+        const elapsed =
+            queueId === null ? (player.elapsed_time ?? media?.elapsed_time ?? 0) : this.queueElapsed.get(queueId);
         const values: Record<string, ioBroker.StateValue> = {
             playerId: player.player_id,
             name: player.name,
@@ -526,9 +555,11 @@ class MusicAssistant extends utils.Adapter {
             mediaArtist: media?.artist ?? '',
             mediaAlbum: media?.album ?? '',
             mediaImage: media?.image_url ?? '',
-            elapsedTime: player.elapsed_time ?? media?.elapsed_time ?? 0,
             duration: media?.duration ?? 0,
         };
+        if (elapsed !== undefined) {
+            values.elapsedTime = elapsed;
+        }
         for (const [key, val] of Object.entries(values)) {
             await this.setStateChangedAsync(`${base}.${key}`, val, true);
         }
@@ -586,12 +617,12 @@ class MusicAssistant extends utils.Adapter {
             state: queue.state,
             shuffleEnabled: !!queue.shuffle_enabled,
             repeatMode: REPEAT_TO_NUMBER[queue.repeat_mode] ?? REPEAT_TO_NUMBER.off,
-            elapsedTime: queue.elapsed_time ?? 0,
             currentItemName: queue.current_item?.name ?? '',
         };
         for (const [key, val] of Object.entries(values)) {
             await this.setStateChangedAsync(`${base}.${key}`, val, true);
         }
+        await this.setQueueElapsed(queue.queue_id, queue.elapsed_time ?? 0);
 
         // shuffle and repeat belong to the queue; the player of the same id shows them too
         if (this.playerIds.has(safeId)) {

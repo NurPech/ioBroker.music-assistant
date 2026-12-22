@@ -175,6 +175,29 @@ export function sourceStates(
     return states;
 }
 
+/**
+ * Whether a player plays one of its native sources (Spotify Connect, AirPlay, a line input, ...) and not a
+ * queue of Music Assistant. Only then the position comes from the player itself: for a queue it comes from the
+ * queue, which counts from the start of the current item. The position of a player can be counted from the
+ * start of its stream instead, over several items.
+ *
+ * @param player the player as Music Assistant reports it
+ */
+export function playsNativeSource(player: Player): boolean {
+    const active = player.active_source;
+    return !!active && !!player.source_list?.some(source => source?.id === active);
+}
+
+/**
+ * The queue a player plays: its own one (the ID of the player) or, e.g. in a group, the one of its leader.
+ *
+ * @param player the player as Music Assistant reports it
+ * @returns ID of the queue, `null` for a player that plays a native source
+ */
+export function playedQueueId(player: Player): string | null {
+    return playsNativeSource(player) ? null : player.active_source || player.player_id;
+}
+
 /** Media types that may prefix a search text, e.g. `artist:Queen`, with the matching result list */
 const SEARCH_PREFIXES: Record<string, keyof SearchResults> = {
     artist: 'artists',

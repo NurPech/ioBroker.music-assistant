@@ -5,6 +5,8 @@ import {
     defaultValue,
     parsePlayMedia,
     pickSearchResult,
+    playedQueueId,
+    playsNativeSource,
     PLAYER_BUTTONS,
     PLAYER_STATES,
     QUEUE_SOURCE_NAME,
@@ -185,5 +187,37 @@ describe('sourceStates', () => {
             kitchen: QUEUE_SOURCE_NAME,
             unknown: 'unknown',
         });
+    });
+});
+
+describe('playedQueueId / playsNativeSource', () => {
+    const player = (activeSource: string | null, sources?: Player['source_list']): Player => ({
+        player_id: 'tv',
+        name: 'TV',
+        available: true,
+        powered: true,
+        playback_state: 'playing',
+        elapsed_time: 1484.2,
+        volume_level: 20,
+        volume_muted: false,
+        active_source: activeSource,
+        source_list: sources,
+        current_media: null,
+    });
+    const sources = [{ id: 'spotify', name: 'Spotify Connect' }];
+
+    it('plays the own queue without an active source or with its own id', () => {
+        expect(playedQueueId(player(null, sources))).to.equal('tv');
+        expect(playedQueueId(player('tv', sources))).to.equal('tv');
+        expect(playsNativeSource(player(null))).to.equal(false);
+    });
+
+    it('plays the queue of the leader in a group', () => {
+        expect(playedQueueId(player('living', sources))).to.equal('living');
+    });
+
+    it('has no queue for a native source', () => {
+        expect(playedQueueId(player('spotify', sources))).to.equal(null);
+        expect(playsNativeSource(player('spotify', sources))).to.equal(true);
     });
 });
