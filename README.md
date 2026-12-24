@@ -305,7 +305,7 @@ start/stop the instance manually from the Admin UI instead.
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 0.3.1 (2026-12-24)
 * (@M1kad0) Added `unreachable` (role `indicator.maintenance.unreach`) to players and queues, so that visualizations detect the online/offline status. `available` stays unchanged
 * (@M1kad0) Fixed `players.<id>.elapsedTime` jumping between values and staying above `duration` after a track change: a player that plays a queue of Music Assistant now takes its position from that queue (counted from the start of the current item) instead of the position the player reports itself
 * (@GermanBluefox) Added the message "help": a description of all messages for AI agents (e.g. pi-agent), and common.supportedMessages.help
