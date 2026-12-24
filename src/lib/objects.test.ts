@@ -84,6 +84,7 @@ describe('player objects', () => {
             DURATION: 'duration',
             ELAPSED: 'elapsedTime',
             SEEK: 'seek',
+            UNREACH: 'unreachable',
         });
     });
 

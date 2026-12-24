@@ -59,12 +59,12 @@ false. Writable states of players.<player>:
   (position in seconds).
 - source: the ID of a source to switch to (Spotify Connect, AirPlay, line in ...; the IDs and names are in
   common.states of the object); "" or the player_id = back to its own queue of Music Assistant.
-Read-only states of players.<player>: name, available, state (0 pause, 1 play, 2 stop), playbackState (idle, paused,
-playing), mediaTitle, mediaArtist, mediaAlbum, mediaImage (cover URL), elapsedTime and duration (seconds),
-activeSource, playerId, queueId.
+Read-only states of players.<player>: name, available, unreachable, state (0 pause, 1 play, 2 stop), playbackState
+(idle, paused, playing), mediaTitle, mediaArtist, mediaAlbum, mediaImage (cover URL), elapsedTime and duration
+(seconds), activeSource, playerId, queueId.
 queues.<queue>: one per queue of Music Assistant (the queue of a player has the ID of the player): state,
-displayName, available, currentItemName, elapsedTime; writable: shuffleEnabled, repeatMode (0 off, 1 all, 2 one),
-control.play / pause / playPause / stop / next / previous (write true).
+displayName, available, unreachable, currentItemName, elapsedTime; writable: shuffleEnabled, repeatMode
+(0 off, 1 all, 2 one), control.play / pause / playPause / stop / next / previous (write true).
 
 How to talk to the user:
 - Which player: the one the user names (the label of getPlayers). If there are several and the user names none,

@@ -41,6 +41,13 @@ const PLAYER_STATES = {
   playerId: { name: "Player ID", type: "string", role: "text", read: true, write: false },
   name: { name: "Name", type: "string", role: "media.player.name", read: true, write: false },
   available: { name: "Available", type: "boolean", role: "indicator.reachable", read: true, write: false },
+  unreachable: {
+    name: "Unreachable",
+    type: "boolean",
+    role: "indicator.maintenance.unreach",
+    read: true,
+    write: false
+  },
   powered: { name: "Powered", type: "boolean", role: "switch.power", read: true, write: true },
   state: {
     name: "State",
@@ -117,6 +124,13 @@ const QUEUE_STATES = {
   queueId: { name: "Queue ID", type: "string", role: "text", read: true, write: false },
   displayName: { name: "Display name", type: "string", role: "text", read: true, write: false },
   available: { name: "Available", type: "boolean", role: "indicator.reachable", read: true, write: false },
+  unreachable: {
+    name: "Unreachable",
+    type: "boolean",
+    role: "indicator.maintenance.unreach",
+    read: true,
+    write: false
+  },
   state: { name: "State", type: "string", role: "media.state", read: true, write: false },
   shuffleEnabled: { name: "Shuffle", type: "boolean", role: "media.mode.shuffle", read: true, write: true },
   repeatMode: {

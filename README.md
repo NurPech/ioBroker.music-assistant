@@ -116,7 +116,7 @@ For every Music Assistant player, the adapter creates the channel `music-assista
 | `state`                                                                       | `0` = pause, `1` = play, `2` = stop (role `media.state`)           |
 | `playing`                                                                     | `true` while playing; writing `true` plays, `false` pauses (for widgets that expect a boolean) |
 | `playbackState`                                                               | Raw state of Music Assistant: `idle`, `paused`, `playing`          |
-| `available`, `powered`, `name`, `activeSource`, `queueId`                     | Player status (`powered` is writable)                              |
+| `available`, `unreachable`, `powered`, `name`, `activeSource`, `queueId`      | Player status (`powered` is writable)                              |
 | `source`                                                                      | Writable source (`media.input`), see below                         |
 | `volume` (0-100 %), `muted`                                                   | Writable volume control                                            |
 | `shuffle`, `repeat` (`0` = off, `1` = all, `2` = one)                         | Writable, the settings of the player's queue                       |
@@ -181,7 +181,7 @@ For every player queue, `music-assistant.0.queues.<queue_id>` gets:
 
 | State                                                                 | Description              |
 |-----------------------------------------------------------------------|--------------------------|
-| `state`, `displayName`, `available`, `currentItemName`, `elapsedTime` | Queue status             |
+| `state`, `displayName`, `available`, `unreachable`, `currentItemName`, `elapsedTime` | Queue status             |
 | `shuffleEnabled`, `repeatMode`                                        | Writable queue settings (`repeatMode`: 0 = off, 1 = all, 2 = one) |
 | `control.play` / `pause` / `playPause` / `stop` / `next` / `previous` | Writable control buttons |
 
@@ -306,6 +306,7 @@ start/stop the instance manually from the Admin UI instead.
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+* (@M1kad0) Added `unreachable` (role `indicator.maintenance.unreach`) to players and queues, so that visualizations detect the online/offline status. `available` stays unchanged
 * (@M1kad0) Fixed `players.<id>.elapsedTime` jumping between values and staying above `duration` after a track change: a player that plays a queue of Music Assistant now takes its position from that queue (counted from the start of the current item) instead of the position the player reports itself
 * (@GermanBluefox) Added the message "help": a description of all messages for AI agents (e.g. pi-agent), and common.supportedMessages.help
 
