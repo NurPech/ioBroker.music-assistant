@@ -362,13 +362,11 @@ class MusicAssistant extends utils.Adapter {
       case "queue_updated":
         await this.applyQueue(evt.data);
         break;
-      case "queue_time_updated": {
-        const data = evt.data;
-        if (data && typeof data.elapsed_time === "number") {
-          await this.setQueueElapsed(evt.object_id, data.elapsed_time);
+      case "queue_time_updated":
+        if (typeof evt.data === "number") {
+          await this.setQueueElapsed(evt.object_id, evt.data);
         }
         break;
-      }
       default:
         break;
     }
@@ -382,14 +380,15 @@ class MusicAssistant extends utils.Adapter {
    * @param elapsed position in seconds
    */
   async setQueueElapsed(queueId, elapsed) {
-    this.queueElapsed.set(queueId, elapsed);
+    const state = { val: elapsed, ack: true, ts: Date.now() };
+    this.queueElapsed.set(queueId, state);
     const safeId = this.safeIds.get(queueId);
     if (this.queueIds.has(safeId)) {
-      await this.setStateChangedAsync(`queues.${safeId}.elapsedTime`, elapsed, true);
+      await this.setStateChangedAsync(`queues.${safeId}.elapsedTime`, state);
     }
     for (const [playerSafeId, played] of this.playedQueues) {
       if (played === queueId && this.playerIds.has(playerSafeId)) {
-        await this.setStateChangedAsync(`players.${playerSafeId}.elapsedTime`, elapsed, true);
+        await this.setStateChangedAsync(`players.${playerSafeId}.elapsedTime`, state);
       }
     }
   }
@@ -454,7 +453,7 @@ class MusicAssistant extends utils.Adapter {
     const media = player.current_media;
     const queueId = (0, import_objects.playedQueueId)(player);
     this.playedQueues.set(safeId, queueId);
-    const elapsed = queueId === null ? (_b = (_a = player.elapsed_time) != null ? _a : media == null ? void 0 : media.elapsed_time) != null ? _b : 0 : this.queueElapsed.get(queueId);
+    const elapsed = queueId === null ? { val: (_b = (_a = player.elapsed_time) != null ? _a : media == null ? void 0 : media.elapsed_time) != null ? _b : 0, ack: true } : this.queueElapsed.get(queueId);
     const values = {
       playerId: player.player_id,
       name: player.name,
@@ -477,11 +476,11 @@ class MusicAssistant extends utils.Adapter {
       mediaImage: (_i = media == null ? void 0 : media.image_url) != null ? _i : "",
       duration: (_j = media == null ? void 0 : media.duration) != null ? _j : 0
     };
-    if (elapsed !== void 0) {
-      values.elapsedTime = elapsed;
-    }
     for (const [key, val] of Object.entries(values)) {
       await this.setStateChangedAsync(`${base}.${key}`, val, true);
+    }
+    if (elapsed !== void 0) {
+      await this.setStateChangedAsync(`${base}.elapsedTime`, elapsed);
     }
   }
   /**
