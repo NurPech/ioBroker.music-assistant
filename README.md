@@ -242,7 +242,7 @@ with the texts below.
 ## Web component: `<iob-ma-player>`
 
 The adapter brings a player as a [web component](https://github.com/ioBroker/web-components): one element that
-every ioBroker UI with support for `@iobroker/web-components` shows alike - vis-2, the dashboard of devices, Aura,
+every ioBroker UI with support for `@iobroker/web-components` shows alike - vis-2, vis 1 (1.6.1 or newer, widget set "webcomponents"), the dashboard of devices, Aura,
 admin. It shows the cover, the title, the artist and the album, the position (also of a stream that has no end),
 play/pause, previous/next, shuffle, repeat, mute and the volume, and a power button for a player that is off.
 If the player has native sources (Spotify Connect, AirPlay, ...), the active one is shown after the name of the
