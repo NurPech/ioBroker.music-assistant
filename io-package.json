@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "music-assistant",
-    "version": "0.3.1",
+    "version": "0.3.2",
     "news": {
+      "0.3.2": {
+        "en": "Fixed `elapsedTime` drifting away from the position in Music Assistant, e.g. after pause and play: the position updates of the queues were ignored\nFixed `elapsedTime` of a player jumping to 0 on pause: the own queue in the sources of a player was taken for a native source",
+        "de": "Es wurde behoben, dass `ElapsedTime` von der Position im Music Assistant wegdriftete, z. B. nach Pause and Play: Die Positionsänderungen wurden ignoriert\n`ElapsedTime` behoben, bei dem ein Spieler bei Pause auf 0 sprang: Die eigene Quelle-Liste wurde nativ",
+        "ru": "Исправлена ошибка, из-за которой функция «ElapsedTime» отклонялась от позиции в Music Assistant, например, после паузы и воспроизведения: изменения позиций в очередях игнорировались\nИсправлена ошибка «ElapsedTime», когда игрок переходил на 0 при паузе: за исходный код игрока была взята собственная очередь в исходных кодах игрока",
+        "pt": "Corrigido o desvio do “tempo decorrido” no Music Assistant, por exemplo, após pausar e tocar: as atualizações das filas foram ignoradas\nCorrigido o `tempo decorrido` de um jogador pulando para 0 na pausa: a própria fila nas fontes do jogador era nativa",
+        "nl": "Er is een probleem opgelost waarbij `Verstreken Time` van de positie in de muziekassistent werd afgeweken, bijvoorbeeld na pauze en afspelen: de positie-updates van de wachtrijen werden genegeerd\nDe `verstreken tijd` van een speler die naar 0 sprong tijdens een pauze opgelost: de eigen wachtrij in de bronnen van een speler werd gebruikt voor een oorspronkelijke bron",
+        "fr": "Correction du décalage entre « ElapsedTime » et sa position dans Music Assistant, par exemple après une pause et une lecture : les mises à jour des files d'attente étaient ignorées\nCorrection du « temps écoulé » où un joueur passait à 0 en pause : la file d'attente d'un joueur était remplacée par une source native",
+        "it": "Risolto il problema con `elapsedTime` che si allontanava dalla posizione in Music Assistant, ad esempio dopo pausa e play\nRisolto il problema «ElapsedTime» di un giocatore che saltava a 0 in pausa: la coda nei sorgenti era nativa",
+        "es": "Se ha corregido que el tiempo transcurrido se alejara del puesto en Music Assistant, p. ej., tras pausar y reproducir: se ignoraban los cambios de posición de las colas\nSe corrigió el tiempo transcurrido en el que un jugador saltaba a 0 en pausa: la propia cola en las fuentes de un jugador era nativa",
+        "pl": "Naprawiono „upływający czas” oddalający się od pozycji w Music Assistant, np. po wstrzymaniu i odtwarzaniu: aktualizacje pozycji kolejek zostały zignorowane\nNaprawiono „upłynął czas” gracza przeskakującego do 0 podczas pauzy: własna kolejka w źródłach gracza została wybrana dla natywnego źródła",
+        "uk": "Виправлено, що `ElapsedTime` віддаляється від позиції в музичному помічнику, наприклад, після паузи та відтворення: оновлення позицій черг було проігноровано\nВиправлено `ElapsedTime`, коли гравець стрибав до 0 на паузі: власна черга в джерелах гравця була взята за рідне джерело",
+        "zh-cn": "修复了 `elapsedTime` 偏离音乐助手中的位置的问题，例如在暂停和播放之后：队列的位置更新被忽略了\n修复了玩家在暂停时跳至 0 的 `elapsedTime` 问题：玩家源代码中自己的队列被占用为原生来源"
+      },
       "0.3.1": {
         "en": "Added `unreachable` (role `indicator.maintenance.unreach`) to players and queues, so that visualizations detect the online/offline status. `available` stays unchanged\nFixed `players.<id>.elapsedTime` jumping between values and staying above `duration` after a track change: a player that plays a queue of Music Assistant now takes its position from that queue (counted from the start of the current item) instead of the position the player reports itself\nAdded the message \"help\": a description of all messages for AI agents (e.g. pi-agent), and common.supportedMessages.help",
         "de": "Player und Warteschlangen wurde `unerreichbar` (Rolle `indicator.maintenance.unreach`) hinzugefügt, sodass sie den Online-/Offline-Status erkennen. `verfügbar` bleibt unverändert\nFixe player.<id>.elapsedTime` springt zwischen Werten und bleibt nach einem Titelwechsel über der `Dauer`: Ein Player, der Music Assistant spielt, nimmt jetzt seine Position (vom Beginn des aktuellen Gegenstands an) und nicht von der, die er selbst meldet\nNachricht „help“ hinzugefügt: Beschreibung aller Nachrichten für KI-Agenten (z. B. pi-agent) und common.supportedMessages.Help",
@@ -80,19 +93,6 @@
         "pl": "opublikuj ponownie, aby naprawić wydanie npm",
         "uk": "повторно опублікувати, щоб виправити випуск npm",
         "zh-cn": "重新发布以修复 npm 版本"
-      },
-      "0.0.1": {
-        "en": "initial release",
-        "de": "Erstveröffentlichung",
-        "ru": "Начальная версия",
-        "pt": "lançamento inicial",
-        "nl": "Eerste uitgave",
-        "fr": "Première version",
-        "it": "Versione iniziale",
-        "es": "Versión inicial",
-        "pl": "Pierwsze wydanie",
-        "uk": "Початкова версія",
-        "zh-cn": "首次出版"
       }
     },
     "titleLang": {
