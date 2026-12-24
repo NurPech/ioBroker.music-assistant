@@ -307,6 +307,7 @@ start/stop the instance manually from the Admin UI instead.
 -->
 ### **WORK IN PROGRESS**
 * (@M1kad0) Fixed `elapsedTime` drifting away from the position in Music Assistant, e.g. after pause and play: the position updates of the queues were ignored
+* (@M1kad0) Fixed `elapsedTime` of a player jumping to 0 on pause: the own queue in the sources of a player was taken for a native source
 
 ### 0.3.1 (2026-12-24)
 * (@M1kad0) Added `unreachable` (role `indicator.maintenance.unreach`) to players and queues, so that visualizations detect the online/offline status. `available` stays unchanged

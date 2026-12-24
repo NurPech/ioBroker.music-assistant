@@ -174,7 +174,7 @@ function sourceStates(player, playerName) {
 function playsNativeSource(player) {
   var _a;
   const active = player.active_source;
-  return !!active && !!((_a = player.source_list) == null ? void 0 : _a.some((source) => (source == null ? void 0 : source.id) === active));
+  return !!active && active !== player.player_id && !!((_a = player.source_list) == null ? void 0 : _a.some((source) => (source == null ? void 0 : source.id) === active));
 }
 function playedQueueId(player) {
   return playsNativeSource(player) ? null : player.active_source || player.player_id;

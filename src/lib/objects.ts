@@ -199,7 +199,8 @@ export function sourceStates(
  */
 export function playsNativeSource(player: Player): boolean {
     const active = player.active_source;
-    return !!active && !!player.source_list?.some(source => source?.id === active);
+    // Music Assistant lists the own queue of a player among its sources too, that one is not native
+    return !!active && active !== player.player_id && !!player.source_list?.some(source => source?.id === active);
 }
 
 /**

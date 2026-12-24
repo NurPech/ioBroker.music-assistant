@@ -213,6 +213,12 @@ describe('playedQueueId / playsNativeSource', () => {
         expect(playsNativeSource(player(null))).to.equal(false);
     });
 
+    it('plays the own queue also when Music Assistant lists it as a source', () => {
+        const listed = player('tv', [{ id: 'tv', name: 'Music Assistant Queue' }, ...sources]);
+        expect(playsNativeSource(listed)).to.equal(false);
+        expect(playedQueueId(listed)).to.equal('tv');
+    });
+
     it('plays the queue of the leader in a group', () => {
         expect(playedQueueId(player('living', sources))).to.equal('living');
     });
