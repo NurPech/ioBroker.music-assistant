@@ -357,7 +357,7 @@ start/stop the instance manually from the Admin UI instead.
 ## License
 MIT License
 
-Copyright (c) 2026 M1kad0 <leonie+iobroker@sgessinger.de>
+Copyright (c) 2026-2027 M1kad0 <leonie+iobroker@sgessinger.de>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
